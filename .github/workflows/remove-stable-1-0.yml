@@ -1,0 +1,22 @@
+name: Удаление дублирующей ветки stable/1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/remove-stable-1-0.yml']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Проверить обе ссылки и удалить только ветку
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/m43rph0to/website/git"
+          expected="041a56758d42b2ad88503d9bc52fedecd0546292"
+          [[ "$(gh api "$api/ref/tags/v1.0" --jq .object.sha)" == "$expected" ]]
+          [[ "$(gh api "$api/ref/heads/stable/1.0" --jq .object.sha)" == "$expected" ]]
+          gh api --method DELETE "$api/refs/heads/stable/1.0"
